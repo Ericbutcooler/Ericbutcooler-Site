@@ -2478,6 +2478,23 @@
     transition: background-position 200ms linear;
   }
 
+
+  /* Art + film lead top-left; games + comments in a column top-right. All icons one size. */
+  .dt-icons-main, .dt-icons-side { grid-template-rows: repeat(auto-fill, 176px); grid-auto-columns: 156px; }
+  .dt-icons-side { left: auto; right: 14px; bottom: auto; grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: 176px; }
+  .dt-icons-main .dt-icon, .dt-icons-side .dt-icon { width: 156px; height: 176px; }
+  .dt-icons-main .dt-ico, .dt-icons-main .dt-ico canvas,
+  .dt-icons-side .dt-ico, .dt-icons-side .dt-ico canvas { width: 128px; height: 128px; }
+  .dt-icons-main .dt-label, .dt-icons-side .dt-label { font-size: 14px; letter-spacing: .04em; }
+  @media (max-width: 600px) {
+    .dt-icons-main, .dt-icons-side { grid-template-rows: repeat(auto-fill, 130px); grid-auto-columns: 110px; }
+    .dt-icons-side { right: 8px; grid-template-rows: none; grid-auto-rows: 130px; }
+    .dt-icons-main .dt-icon, .dt-icons-side .dt-icon { width: 110px; height: 130px; }
+    .dt-icons-main .dt-ico, .dt-icons-main .dt-ico canvas,
+    .dt-icons-side .dt-ico, .dt-icons-side .dt-ico canvas { width: 88px; height: 88px; }
+    .dt-icons-main .dt-label, .dt-icons-side .dt-label { font-size: 12px; }
+  }
+
   /* ================= DESKTOP HELPER =================
      A hand-drawn little guy (sprite sheet cut from a FlipaClip animation)
      who pops in, waves while his speech balloon types out, and melts into a
@@ -2560,8 +2577,12 @@
   .hp-btn:hover, .hp-btn:focus-visible { background: #e6dfc9; }
   .hp-btn:active { box-shadow: inset 1px 1px 0 #5f5845, inset -1px -1px 0 #fffaea; }
   @keyframes hpPop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  /* keep the helper clear of the big icons and the right-hand column on smaller screens */
+  @media (max-width: 900px), (max-height: 860px) { .hp { transform: scale(1.1); } }
+  @media (max-height: 740px) { .hp { transform: scale(.9); } }
   @media (max-width: 600px) {
-    .hp { right: 14px; transform: scale(1.05); }
+    .hp { right: 10px; transform: scale(.86); }
+    .hp-bubble { width: 262px; }   /* keep the balloon clear of the icon column */
   }
 
   /* ================= DOOMBUTCOOLER: PHONES + TRACKPADS =================
@@ -2905,6 +2926,17 @@
     background-position: 0 4px, 0 calc(100% - 4px);
     background-repeat: repeat-x;
   }
+  .film-list { display: flex; flex-direction: column; gap: clamp(28px, 4vw, 56px); padding: 18px clamp(16px, 4vw, 48px) 60px; }
+  .film-item { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(220px, 1fr); gap: clamp(16px, 2.6vw, 36px); align-items: start; }
+  .film-player { background: #000; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+  .film-player video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  .film-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(30px, 3.4vw, 44px); letter-spacing: .05em; line-height: 1; }
+  .film-meta { margin-top: 8px; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; }
+  .film-desc { margin-top: 16px; font-family: 'Space Mono', monospace; font-size: 13px; line-height: 1.7; opacity: .9; }
+  .film-roles { margin-top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-family: 'Space Mono', monospace; font-size: 12px; line-height: 1.5; }
+  .film-roles dt { text-transform: uppercase; letter-spacing: .1em; color: var(--rx-accent); }
+  .film-roles dd { margin: 0; opacity: .9; }
+  @media (max-width: 760px) { .film-item { grid-template-columns: 1fr; } }
   .film-frame span { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .2em; opacity: .55; }
 </style>
 </head>
@@ -2993,22 +3025,25 @@
   <canvas class="dt-wall" id="dtWall" width="192" height="256" aria-hidden="true"></canvas>
   <div class="dt-wall-tint"></div>
 
-  <div class="dt-icons" role="list">
-    <button class="dt-icon" id="dtRoxy" data-open="comments" role="listitem" aria-label="Comments">
-      <span class="dt-ico"><canvas data-face="roxy" width="40" height="40"></canvas></span>
-      <span class="dt-label">comments</span>
-    </button>
-    <button class="dt-icon" id="dtVincent" data-open="games" role="listitem" aria-label="Games">
-      <span class="dt-ico"><canvas data-face="vincent" width="40" height="40"></canvas></span>
-      <span class="dt-label">games</span>
-    </button>
+  <!-- Art + film first: big, top left. Games and comments on the right. -->
+  <div class="dt-icons dt-icons-main" role="list">
     <button class="dt-icon" id="dtArt" data-open="art" role="listitem" aria-label="Art">
-      <span class="dt-ico"><canvas data-face="art" width="40" height="40"></canvas></span>
+      <span class="dt-ico"><canvas data-face="art" width="64" height="64"></canvas></span>
       <span class="dt-label">art</span>
     </button>
     <button class="dt-icon" id="dtFilm" data-open="film" role="listitem" aria-label="Film">
-      <span class="dt-ico dt-hollow">COMING<br>SOON</span>
+      <span class="dt-ico"><canvas data-face="film" width="64" height="64"></canvas></span>
       <span class="dt-label">film</span>
+    </button>
+  </div>
+  <div class="dt-icons dt-icons-side" role="list">
+    <button class="dt-icon" id="dtVincent" data-open="games" role="listitem" aria-label="Games">
+      <span class="dt-ico"><canvas data-face="vincent" width="64" height="64"></canvas></span>
+      <span class="dt-label">games</span>
+    </button>
+    <button class="dt-icon" id="dtRoxy" data-open="comments" role="listitem" aria-label="Comments">
+      <span class="dt-ico"><canvas data-face="roxy" width="64" height="64"></canvas></span>
+      <span class="dt-label">comments</span>
     </button>
   </div>
 
@@ -3025,10 +3060,10 @@
   <div class="dt-startmenu bevel" id="dtStartMenu" role="menu">
     <div class="dt-sm-band">ERICBUTCOOLER</div>
     <div class="dt-sm-items">
-      <button class="dt-sm-item" data-open="comments" role="menuitem"><canvas data-face="roxy" width="20" height="20"></canvas>Comments</button>
-      <button class="dt-sm-item" data-open="games" role="menuitem"><canvas data-face="vincent" width="20" height="20"></canvas>Games</button>
       <button class="dt-sm-item" data-open="art" role="menuitem"><canvas data-face="art" width="20" height="20"></canvas>Art</button>
-      <button class="dt-sm-item" data-open="film" role="menuitem"><span class="dt-sm-blank"></span>Film (coming soon)</button>
+      <button class="dt-sm-item" data-open="film" role="menuitem"><canvas data-face="film" width="20" height="20"></canvas>Film</button>
+      <button class="dt-sm-item" data-open="games" role="menuitem"><canvas data-face="vincent" width="20" height="20"></canvas>Games</button>
+      <button class="dt-sm-item" data-open="comments" role="menuitem"><canvas data-face="roxy" width="20" height="20"></canvas>Comments</button>
       <button class="dt-sm-item" id="dtHelperItem" role="menuitem"><span class="dt-sm-blank" style="background:#ffffe1;border-color:#000;border-radius:6px"></span>Helper</button>
       <div class="dt-sm-sep"></div>
       <button class="dt-sm-item" id="dtCurveToggle" role="menuitem"><span class="dt-sm-blank" style="border-radius:40%;background:#cdc3a6"></span>Curved glass: ON</button>
@@ -3368,7 +3403,7 @@
     <h2 class="rx-title">ART</h2>
   </header>
   <div class="af-intro">
-    <p class="af-lede">Drawings, mostly ink on paper, from my sketchbooks.</p>
+    <p class="af-lede">Drawings, paintings and sculpture.</p>
     <a class="af-link" href="https://www.instagram.com/ericbutdrawing/" target="_blank" rel="noopener">@ericbutdrawing &nearr;</a>
   </div>
   <div class="art-grid" id="artGrid"></div>
@@ -3393,10 +3428,30 @@
   <div class="af-intro">
     <p class="af-lede">Short films and video work.</p>
   </div>
-  <div class="film-grid">
-    <article class="film-slot"><div class="film-frame"><span>COMING SOON</span></div><h3>Film 01</h3><p>title, year, runtime</p></article>
-    <article class="film-slot"><div class="film-frame"><span>COMING SOON</span></div><h3>Film 02</h3><p>title, year, runtime</p></article>
-    <article class="film-slot"><div class="film-frame"><span>COMING SOON</span></div><h3>Film 03</h3><p>title, year, runtime</p></article>
+  <div class="film-list">
+    <article class="film-item">
+      <div class="film-player">
+        <video controls playsinline preload="none" poster="film/i-love-you.jpg" src="film/i-love-you.mp4"></video>
+      </div>
+      <div class="film-info">
+        <h3 class="film-title">I Love You</h3>
+        <p class="film-meta">Short film &middot; 7 min</p>
+        <p class="film-desc">Made in collaboration with Roxan Bangalter.</p>
+      </div>
+    </article>
+    <article class="film-item">
+      <div class="film-player">
+        <video controls playsinline preload="none" poster="film/reel.jpg" src="film/reel.mp4"></video>
+      </div>
+      <div class="film-info">
+        <h3 class="film-title">Film Reel</h3>
+        <p class="film-meta">Selected work &middot; 3&frac12; min</p>
+        <dl class="film-roles">
+          <dt>Director</dt><dd>Splendid &middot; Dancing</dd>
+          <dt>Cinematography</dt><dd>Deadline (excerpts)</dd>
+        </dl>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -6299,6 +6354,7 @@
   // Drawings from @ericbutdrawing, cropped to the paper and colour-matched
   // (same paper tone, even lighting, same ink depth). Newest first.
   const ART = [
+    ['n25', 'Drawing'], ['n27', 'Painting'], ['n26', 'Sculpture'],
     ['01_1', 'Nov 2026'], ['01_2', 'Nov 2026'], ['02_1', 'Nov 2026'],
     ['03_1', 'Nov 2026'], ['03_2', 'Nov 2026'], ['03_3', 'Nov 2026'], ['03_4', 'Nov 2026'], ['03_5', 'Nov 2026'],
     ['04_1', 'Oct 2026'], ['05_1', 'Oct 2026'], ['06_1', 'Oct 2026'], ['07_1', 'Oct 2026'],
@@ -6355,6 +6411,7 @@
   }
   function closePage(el) {
     if (isWiping) return;
+    el.querySelectorAll('video').forEach(v => v.pause());
     runWipe('left', () => { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); artHide(); });
   }
   function openArt() { openPage(artPage); }
@@ -6379,6 +6436,7 @@
       roxy: document.getElementById('rxRoxyHappy')?.src,
       vincent: document.getElementById('vpVincent')?.src,
       art: 'art/face.png',
+      film: typeof DM_SPRITES !== 'undefined' ? DM_SPRITES.cheese : null,  // the big cheese from Doombutcooler
     };
     const faceImg = {};
     for (const [k, src] of Object.entries(faceSrc)) {
@@ -6461,9 +6519,8 @@
     const frameMs = (f) => (f === LAST ? 333 : 83); // original 12fps timing, last frame held
     const PAGES = [
       { text: 'Hi! Welcome to *ericbutcooler*.' },
-      { text: 'Click *Roxy* to read the comments and leave your own.' },
-      { text: 'Click *Vincent* for the games and everything else.' },
-      { text: 'Click *me* for the art. Films are coming soon.' },
+      { text: 'Click *me* for the art, and the *big cheese* for films.' },
+      { text: 'Over on the right, *Vincent* has the games and *Roxy* has the comments.' },
       { text: 'What do you want to do?',
         choices: [['Art', 'art'], ['Film', 'film'], ['Comments', 'comments'], ['Games', 'games'], ['Go away', 'bye']] },
     ];

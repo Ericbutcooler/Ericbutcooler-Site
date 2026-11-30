@@ -1,7 +1,7 @@
 // Doombutcooler leaderboard. Lower clear time wins.
 // GET  /api/leaderboard-doom -> { scores: [{ name, time }] }
 // POST /api/leaderboard-doom { name, time }
-import { json, store, readList, writeList, clean, readBody, tooSoon } from '../lib/shared.mjs';
+import { json, store, readList, writeList, clean, readBody, tooSoon, isNasty, readClean } from '../lib/shared.mjs';
 
 const KEEP = 50;
 
@@ -9,7 +9,7 @@ export default async (req, context) => {
   const s = store('ericbutcooler-leaderboard-doom'); // original store from the old site
 
   if (req.method === 'GET') {
-    return json({ scores: await readList(s, 'all', 'scores') });
+    return json({ scores: await readClean(s, 'all', 'scores', (x) => [x.name]) });
   }
 
   if (req.method === 'POST') {
@@ -17,6 +17,7 @@ export default async (req, context) => {
     const name = clean(body?.name, 20);
     const time = Number(body?.time);
     if (!name) return json({ error: 'name required' }, 400);
+    if (isNasty(name)) return json({ error: 'please keep it clean' }, 400);
     if (!Number.isFinite(time) || time < 5 || time > 7200) return json({ error: 'bad time' }, 400);
     if (await tooSoon(s, context.ip, 3000)) return json({ error: 'slow down a sec' }, 429);
 
